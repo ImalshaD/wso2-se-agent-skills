@@ -58,6 +58,52 @@ If `gh` returns an error (auth, rate limit, not found), stop and report the erro
    - Find the matching git tag in the source repo.
    - Record the exact tag the fix should be based off of. Do NOT check it out yet — that's the `/fix` skill's job.
 
+### Special case: WSO2 IS — identity-apps
+
+If the issue involves the IS management console, My Account portal, or the shared identity-apps-core UI library, the target repo is **`wso2-support/identity-apps`** (the support fork), and the branch mapping depends on both the IS version **and** which app is affected.
+
+**IS < 7.0.0 — single app, single branch per IS version**
+
+| IS Version | Support Branch |
+|------------|----------------|
+| 5.10.0 | `support-1.0.72.x-full` |
+| 5.11.0 | `support-1.0.558.x-full` |
+| 6.0.0 | `support-1.4.28.x-full` |
+| 6.1.0 | `support-1.6.191.x-full` |
+
+**IS ≥ 7.0.0 — identity-apps is split into three independent apps, each with its own branch**
+
+| IS Version | App | Support Branch |
+|------------|-----|----------------|
+| 7.0.0 | Console | `support-2.12.46.x-full` |
+| 7.0.0 | My Account | `support-2.3.38.x-full` |
+| 7.0.0 | Identity Apps Core | `support-2.1.31.x-full` |
+| 7.1.0 | Console | `support-2.41.52.x-full` |
+| 7.1.0 | My Account | `support-2.17.53.x-full` |
+| 7.1.0 | Identity Apps Core | `support-2.14.2.x-full` |
+| 7.2.0 | Console | `support-2.81.6.x-full` |
+| 7.2.0 | My Account | `support-2.25.14.x-full` |
+| 7.2.0 | Identity Apps Core | `support-3.3.22.x-full` |
+
+**How to determine which app is affected:**
+
+- **Console** — issues in the admin/management console UI (user management, application configs, etc.)
+- **My Account** — issues in the self-service My Account portal
+- **Identity Apps Core** — issues in shared UI components, utilities, or hooks used by both apps
+
+**How to confirm the exact branch for a given IS version:**
+
+Look up the identity-apps version pinned in the product-is pom.xml for the relevant IS tag:
+
+- IS 5.10.0: `https://github.com/wso2/product-is/blob/v5.10.0/pom.xml#L2078`
+- IS 5.11.0: `https://github.com/wso2/product-is/blob/v5.11.0/pom.xml#L2131`
+- IS 6.0.0: `https://github.com/wso2/product-is/blob/v6.0.0/pom.xml#L2310`
+- IS 6.1.0: `https://github.com/wso2/product-is/blob/v6.1.0/pom.xml#L2320`
+- IS 7.0.0: `https://github.com/wso2/product-is/blob/v7.0.0/pom.xml#L2378` (three entries — one per app)
+- IS 7.1.0: `https://github.com/wso2/product-is/blob/v7.1.0/pom.xml#L2562` (three entries — one per app)
+
+Fetch the pom.xml at the relevant tag to verify the pinned version and confirm the branch aligns with the mapping above before recording it in the plan.
+
 ## Step 4: Analyze Root Cause
 
 - If `.ai/ia-<issue_number>.md` exists, use its root cause analysis as the starting point.
